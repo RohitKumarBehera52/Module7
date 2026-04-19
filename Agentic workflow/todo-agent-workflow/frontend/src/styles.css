@@ -259,6 +259,73 @@ dd {
   gap: 14px;
 }
 
+.manual {
+  display: grid;
+  gap: 14px;
+}
+
+.manual-drawer {
+  padding: 0;
+}
+
+.manual-drawer summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.manual-drawer summary span:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.manual-drawer summary strong {
+  font-size: 1.2rem;
+}
+
+.summary-hint {
+  color: #57606a;
+  font-weight: 800;
+}
+
+.manual-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 16px 16px;
+}
+
+.manual-card {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fbfcfd;
+}
+
+.manual-card p {
+  color: #57606a;
+  font-weight: 800;
+}
+
+pre {
+  min-height: 180px;
+  max-height: 360px;
+  margin: 0;
+  overflow: auto;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 12px;
+  color: #202428;
+  background: #fbfcfd;
+  font: 0.86rem/1.5 Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+}
+
 .lanes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -295,6 +362,7 @@ li em {
   .topbar,
   .layout,
   .workflow.multi,
+  .manual-grid,
   .lanes {
     display: grid;
     grid-template-columns: 1fr;

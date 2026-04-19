@@ -1,0 +1,146 @@
+# multiAgentThreads
+
+## Purpose
+
+`multiAgentThreads` describes the visible work paths in a multi-agent workflow. Each specialist owns one named thread, produces a clear output, and hands that output to the next agent.
+
+Use these threads when the work is better split across specialists instead of kept in one continuous `singleAgentThread`.
+
+## Thread Naming Guidance
+
+Thread names should be short, specific, and written in lower camel case. Good names describe the work path, such as `intakeThread`, `analysisThread`, `reviewThread`, or `coordinatorThread`.
+
+Avoid vague names such as `thread1`, `helperThread`, or `mainThread` when multiple specialists are involved.
+
+## Threads
+
+### intakeThread
+
+Owned by: `Intake Agent`
+
+Input:
+
+- the raw user request
+- any stated features, constraints, or acceptance criteria
+
+Decision:
+
+- what the user is asking for
+- what information should be cleaned or normalized before analysis
+
+Output:
+
+- cleaned task data
+- initial assumptions or missing information
+
+Next handoff:
+
+- send cleaned task data to `analysisThread`
+
+### analysisThread
+
+Owned by: `Analysis Agent`
+
+Input:
+
+- cleaned task data from `intakeThread`
+- relevant files, documentation, framework rules, or acceptance criteria
+
+Decision:
+
+- what implementation approach should be used
+- what risks, dependencies, or edge cases must be considered
+
+Output:
+
+- implementation plan
+- decisions and risks
+
+Next handoff:
+
+- send the plan to `executionThread`
+
+### executionThread
+
+Owned by: `Execution Agent`
+
+Input:
+
+- implementation plan from `analysisThread`
+- relevant code, files, or deliverable context
+
+Decision:
+
+- what exact changes or deliverables must be produced
+- how to keep the implementation aligned with the plan
+
+Output:
+
+- completed draft implementation or deliverable
+- summary of changed files or produced work
+
+Next handoff:
+
+- send the draft result to `reviewThread`
+
+### reviewThread
+
+Owned by: `Review Agent`
+
+Input:
+
+- draft result from `executionThread`
+- original request and acceptance criteria
+
+Decision:
+
+- whether requirements are missing
+- whether bugs, risks, or unclear behavior remain
+- whether verification is sufficient
+
+Output:
+
+- review notes
+- warnings
+- required corrections
+
+Next handoff:
+
+- send review findings to `coordinatorThread`
+
+### coordinatorThread
+
+Owned by: `Coordinator Agent`
+
+Input:
+
+- cleaned request from `intakeThread`
+- plan from `analysisThread`
+- draft result from `executionThread`
+- review findings from `reviewThread`
+
+Decision:
+
+- what final adjustments are needed
+- what should be included in the final response
+
+Output:
+
+- completed final result
+- summary of specialist contributions
+- verification notes
+- assumptions, limitations, or follow-up items
+
+Next handoff:
+
+- no further handoff; `coordinatorThread` returns the final answer
+
+## Handoff Checklist
+
+Before using these threads in a skill, confirm that:
+
+- every specialist has exactly one matching thread
+- every thread has a clear input and output
+- every thread names the next agent or thread
+- every handoff passes useful data to the next specialist
+- only `coordinatorThread` returns the final answer

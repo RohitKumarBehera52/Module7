@@ -89,20 +89,20 @@ function runMultiAgentWorkflow(rawText) {
       makeStage("Understanding", "Intake Agent", "Cleaned the messy input into explicit to-do items.", {
         input: rawText.trim(),
         decision: `Accept ${parsed.length} non-empty tasks.`,
-        handoff: "Cleaned task list for Priority Agent.",
+        handoff: "Cleaned task list for Analysis Agent.",
         changed: parsed.map((task) => task.title)
       })
     ]),
-    makeThread("priorityThread", "Priority Thread", "Priority Agent", [
-      makeStage("Planning", "Priority Agent", "Assigned urgency, importance, and category signals.", {
+    makeThread("analysisThread", "Analysis Thread", "Analysis Agent", [
+      makeStage("Planning", "Analysis Agent", "Assigned urgency, importance, and category signals.", {
         input: "Cleaned task list",
-        decision: "Urgent words and delivery verbs raise priority.",
-        handoff: "Scored tasks for Scheduling Agent.",
+        decision: "Urgent words, delivery verbs, and category hints shape the implementation plan.",
+        handoff: "Scored tasks and plan for Execution Agent.",
         changed: enriched.map((task) => `${task.title}: P${task.priority}`)
       })
     ]),
-    makeThread("scheduleThread", "Schedule Thread", "Scheduling Agent", [
-      makeStage("Executing", "Scheduling Agent", "Placed tasks into today, this week, and later lanes.", {
+    makeThread("executionThread", "Execution Thread", "Execution Agent", [
+      makeStage("Executing", "Execution Agent", "Placed tasks into today, this week, and later lanes.", {
         input: "Scored task list",
         decision: "Use priority score first, then urgency hints.",
         handoff: "Draft board for Review Agent.",

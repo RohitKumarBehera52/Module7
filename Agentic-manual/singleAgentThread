@@ -1,0 +1,85 @@
+# singleAgentThread
+
+## Purpose
+
+`singleAgentThread` is the only visible path of work in a single-agent workflow. It records where the work starts, what decisions are made, what output is produced, and how the final answer is returned.
+
+Use this thread when one agent owns the full process from input to final response. No specialist thread, review thread, coordinator thread, or handoff thread is created.
+
+## Owned By
+
+- `Single Agent`: receives the request, plans the work, completes the task, reviews the result, applies fixes, and returns the final answer.
+
+## Input
+
+This thread receives:
+
+- the user request
+- required features, constraints, or acceptance criteria
+- any starter code, files, documentation, or framework rules
+- any testing or verification expectations
+
+## Decisions Made In This Thread
+
+The single agent decides:
+
+- what the request requires
+- what files or systems need to be inspected
+- what implementation approach should be used
+- what checks or tests are reasonable
+- what fixes are needed after review
+- what assumptions or limitations should be included in the final answer
+
+## Output
+
+This thread produces:
+
+- the completed implementation or requested deliverable
+- a brief summary of what changed
+- verification steps or checks that were run
+- any assumptions used during the work
+- any remaining limitations or follow-up items
+
+## Thread Flow
+
+1. Receive the user request and identify the required outcome.
+2. Inspect the relevant context, files, or instructions.
+3. Plan the work inside this same thread.
+4. Implement the requested change or deliverable.
+5. Review the result for missing requirements, bugs, or unclear behavior.
+6. Apply fixes inside this same thread.
+7. Run reasonable verification when available.
+8. Return the final response from `singleAgentThread`.
+
+## Handoff Rule
+
+- No handoff occurs.
+- No additional thread is created.
+- `singleAgentThread` starts and finishes the full workflow.
+- The same agent keeps the request, plan, implementation, review, fixes, and final response together.
+
+## Checklist
+
+Before using this thread in a skill, confirm that:
+
+- the workflow has exactly one agent
+- the workflow has exactly one thread: `singleAgentThread`
+- the thread has a clear input and output
+- all decisions happen in this thread
+- the final answer is returned from this thread
+
+## Thread Naming Guidance
+
+Thread names should be short, specific, and written in lower camel case. Good names describe the work path, such as `intakeThread`, `reviewThread`, or `singleAgentThread`.
+
+Avoid vague names such as `thread1` or `mainThread` unless the workflow has only one simple path.
+
+## Before Saving `SKILL.md`
+
+Check that:
+
+- a single-agent workflow has exactly one thread
+- a multi-agent workflow has one thread per specialist or handoff
+- every thread has a clear input and output
+- every handoff names the next agent or thread
+- the final thread returns the final answer

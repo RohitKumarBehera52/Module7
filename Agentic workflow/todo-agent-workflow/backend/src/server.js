@@ -1,5 +1,7 @@
 const cors = require("cors");
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
 const {
   runMultiAgentWorkflow,
   runSingleAgentWorkflow
@@ -7,12 +9,37 @@ const {
 
 const app = express();
 const port = process.env.PORT || 4010;
+const manualRoot = path.resolve(__dirname, "../../../../Agentic-manual");
+const manualFiles = {
+  single: {
+    skill: "SKILL.md",
+    thread: "singleAgentThread",
+    workflow: "single-agent-workflow.md"
+  },
+  multi: {
+    skill: "multi-agent-skill.md",
+    thread: "multiAgentThreads",
+    workflow: "multi-agent-workflow.md"
+  }
+};
 
 app.use(cors());
 app.use(express.json({ limit: "256kb" }));
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "todo-agent-workflow-backend" });
+});
+
+app.get("/api/manual", (_req, res) => {
+  const mode = _req.query.mode === "multi" ? "multi" : "single";
+  const files = manualFiles[mode];
+
+  res.json({
+    mode,
+    skill: readManualFile(files.skill),
+    thread: readManualFile(files.thread),
+    workflow: readManualFile(files.workflow)
+  });
 });
 
 app.post("/api/single-agent/todos", (req, res) => {
@@ -54,3 +81,12 @@ server.on("error", (error) => {
 
   throw error;
 });
+
+function readManualFile(fileName) {
+  const filePath = path.join(manualRoot, fileName);
+
+  return {
+    fileName,
+    content: fs.readFileSync(filePath, "utf8")
+  };
+}

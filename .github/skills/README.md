@@ -58,9 +58,9 @@ The important idea is that editing `SKILL.md` changes the workflow design. After
 
 ## How To Make Threads
 
-A thread is the visible path of work for an agent or stage.
+A thread is the visible path of work for an agent or stage. It records where the work starts, what decisions are made, what output is produced, and where the work goes next.
 
-For a single-agent workflow, use one thread because the same agent owns the full process.
+For a single-agent workflow, use one thread because the same agent owns the full process from input to final answer. Name it clearly, such as `singleAgentThread`, and describe the whole path of work in one place.
 
 Example:
 
@@ -70,7 +70,7 @@ Example:
 - `singleAgentThread`: receives the input, plans the work, completes the task, reviews the result, and returns the final answer.
 ```
 
-For a multi-agent workflow, create one thread for each specialist or major handoff.
+For a multi-agent workflow, create one thread for each specialist or major handoff. Each thread should have a focused responsibility, and the handoff between threads should be easy to follow.
 
 Example:
 
@@ -89,6 +89,16 @@ Each thread should explain:
 - what decision it makes
 - what output it creates
 - which agent or thread receives the next handoff
+
+Thread names should be short, specific, and written in lower camel case. Good names describe the work path, such as `intakeThread`, `reviewThread`, or `singleAgentThread`. Avoid vague names such as `thread1` or `mainThread` unless the workflow has only one simple path.
+
+Before saving `SKILL.md`, check that:
+
+- a single-agent workflow has exactly one thread
+- a multi-agent workflow has one thread per specialist or handoff
+- every thread has a clear input and output
+- every handoff names the next agent or thread
+- the final thread returns the final answer
 
 ## Single-Agent Workflow
 

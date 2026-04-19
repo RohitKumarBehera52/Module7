@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
@@ -30,6 +30,38 @@ function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [isRunning, setIsRunning] = useState(false);
+  const [manual, setManual] = useState(null);
+  const [manualError, setManualError] = useState("");
+
+  useEffect(() => {
+    let isActive = true;
+
+    setManual(null);
+    setManualError("");
+
+    fetch(`/api/manual?mode=${route.mode}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("The workflow manual could not be loaded.");
+        }
+
+        return response.json();
+      })
+      .then((payload) => {
+        if (isActive) {
+          setManual(payload);
+        }
+      })
+      .catch((requestError) => {
+        if (isActive) {
+          setManualError(requestError.message);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [route.mode]);
 
   async function runWorkflow(event) {
     event.preventDefault();
@@ -94,6 +126,7 @@ function App() {
       </section>
 
       <TaskBoard board={result?.board} />
+      <ManualReference mode={route.mode} manual={manual} error={manualError} />
     </main>
   );
 }
@@ -133,7 +166,7 @@ function WorkflowView({ mode, result, isRunning }) {
               stages: []
             }
           ]
-        : ["Intake Agent", "Priority Agent", "Scheduling Agent", "Review Agent", "Coordinator Agent"].map(
+        : ["Intake Agent", "Analysis Agent", "Execution Agent", "Review Agent", "Coordinator Agent"].map(
             (agent) => ({
               id: agent.toLowerCase().replace(/\s+/g, "-"),
               title: agent,
@@ -238,6 +271,39 @@ function TaskBoard({ board }) {
   );
 }
 
+function ManualReference({ mode, manual, error }) {
+  const sections = [
+    ["skill", "Skill Contract"],
+    ["thread", "Thread Contract"],
+    ["workflow", "Workflow Steps"]
+  ];
+  const label = mode === "multi" ? "Multi-agent manual" : "Single-agent manual";
+
+  return (
+    <section className="manual" aria-label={`${label} reference`}>
+      <details className="panel manual-drawer">
+        <summary>
+          <span>
+            <span className="eyebrow">Agentic manual</span>
+            <strong>{label}</strong>
+          </span>
+          <span className="summary-hint">Skill, thread, and workflow reference</span>
+        </summary>
+        {error ? <p className="error">{error}</p> : null}
+        <div className="manual-grid">
+          {sections.map(([key, title]) => (
+            <article className="manual-card" key={key}>
+              <h3>{title}</h3>
+              <p>{manual ? manual[key].fileName : "Loading manual file..."}</p>
+              <pre>{manual ? previewManual(manual[key].content) : "Waiting for the backend."}</pre>
+            </article>
+          ))}
+        </div>
+      </details>
+    </section>
+  );
+}
+
 function formatValue(value) {
   if (Array.isArray(value)) {
     return value.length ? value.join(", ") : "None";
@@ -254,6 +320,14 @@ function formatValue(value) {
 
 function formatLabel(value) {
   return value.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase());
+}
+
+function previewManual(content) {
+  return content
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .slice(0, 14)
+    .join("\n");
 }
 
 createRoot(document.getElementById("root")).render(
